@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <!-- 화면 확대/축소 허용 및 최소 배율을 초기값보다 10% 작은 0.9로 설정 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=0.9, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>금융마스터 Pro - 현대홈쇼핑 여기수 팀장</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+        
+        :root {
+            --bg-color: #f1f5f9;
+            --container-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-sub: #64748b;
+            --input-bg: #f8fafc;
+            --input-border: #e2e8f0;
+            --accent: #2563eb;
+            --accent-gradient: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            --accent-light: #eff6ff;
+            --accent-dark: #1e3a8a;
+            --card-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.04), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
+            --danger: #ef4444;
+            --success: #10b981;
+        }
+
+        [data-theme='dark'] {
+            --bg-color: #020617;
+            --container-bg: #0f172a;
+            --text-main: #f8fafc;
+            --text-sub: #94a3b8;
+            --input-bg: #1e293b;
+            --input-border: #334155;
+            --accent: #3b82f6;
+            --accent-gradient: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            --accent-light: #172554;
+            --card-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2), 0 10px 10px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        * { 
+            margin: 0; padding: 0; box-sizing: border-box; 
+            -webkit-font-smoothing: antialiased; 
+            color: var(--text-main);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body { 
+            font-family: 'Pretendard', -apple-system, sans-serif; 
+            background-color: var(--bg-color); 
+            display: flex; justify-content: center; align-items: center; 
+            min-height: 100vh; min-height: 100dvh; width: 100vw;
+            overflow: hidden; 
+        }
+
+        .container { 
+            width: 100%; max-width: 480px; height: 100vh; height: 100dvh;
+            background: var(--container-bg); 
+            display: flex; flex-direction: column; 
+            padding: 14px; 
+            padding-top: calc(14px + env(safe-area-inset-top));
+            padding-bottom: calc(14px + env(safe-area-inset-bottom));
+            padding-left: calc(14px + env(safe-area-inset-left));
+            padding-right: calc(14px + env(safe-area-inset-right));
+            box-shadow: var(--card-shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header { 
+            display: flex; justify-content: space-between; align-items: flex-end; 
+            margin-bottom: 14px; flex-shrink: 0; 
+        }
+
+        .header-title p { 
+            font-size: 14px; font-weight: 800; color: var(--accent); 
+            text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 4px;
+        }
+
+        .header-title h2 { 
+            font-size: 20px; font-weight: 900; letter-spacing: 1.0px; line-height: 1.1;
+        }
+
+        .theme-toggle { 
+            background: var(--input-bg); border: 1.5px solid var(--input-border); 
+            padding: 8px 10px; border-radius: 12px; cursor: pointer; font-size: 18px; 
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .theme-toggle:active { transform: scale(0.92); }
+
+        .tabs { 
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; 
+            background: var(--input-bg); padding: 4px; border-radius: 16px; 
+            margin-bottom: 12px; flex-shrink: 0; 
+            border: 1px solid var(--input-border);
+        }
+
+        .tab { 
+            text-align: center; padding: 7px 0; font-size: 11px; font-weight: 700; 
+            color: var(--text-sub); cursor: pointer; border-radius: 12px; 
+            transition: all 0.2s ease; user-select: none;
+        }
+
+        .tab.active { 
+            background: var(--container-bg); color: var(--accent); 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.06); 
+        }
+
+        .scroll-area {
+            flex-grow: 1; 
+            overflow: hidden; 
+            display: flex; flex-direction: column; 
+            gap: 8px; 
+        }
+
+        .input-section { display: flex; flex-direction: column; gap: 6px; }
+        .input-group { display: flex; flex-direction: column; gap: 3px; }
+        .input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        
+        label { font-size: 11px; font-weight: 800; color: var(--text-sub); margin-left: 6px; }
+
+        input, select { 
+            width: 100%; padding: 8px 14px; border: 1.5px solid var(--input-border); 
+            background: var(--input-bg); border-radius: 14px; 
+            font-size: 15px; font-weight: 700; outline: none; 
+            -webkit-appearance: none;
+        }
+        input:focus { border-color: var(--accent); background: var(--container-bg); }
+
+        .result-cards { display: flex; flex-direction: column; gap: 6px; }
+
+        .card { 
+            padding: 10px 18px; border-radius: 16px; border: 1.5px solid var(--input-border);
+            background: var(--container-bg); display: flex; flex-direction: column; gap: 2px; 
+        }
+
+        .card.accent { background-color: var(--accent-light); border-color: transparent; }
+
+        .card h3 { font-size: 11px; font-weight: 800; color: var(--text-sub); margin-bottom: 2px; text-transform: uppercase; }
+        .card .row { display: flex; justify-content: space-between; align-items: center; }
+        .card .label-text { font-size: 13px; font-weight: 600; color: var(--text-sub); }
+        .card .value-text { font-size: 15px; font-weight: 800; }
+        .card .highlight-text { font-size: 20px; font-weight: 900; color: var(--accent); letter-spacing: -0.5px; }
+
+        .parking-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 4px;
+            margin-top: 4px;
+        }
+        .parking-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 8px;
+            background: var(--bg-color);
+            border-radius: 8px;
+            font-size: 11.5px;
+            font-weight: 700;
+        }
+        .parking-item span:first-child { color: var(--text-sub); }
+
+        .news-section {
+            background: var(--input-bg); border-radius: 16px; padding: 8px 16px; 
+            margin-top: 0px; border: 1px solid var(--input-border); display: flex; flex-direction: column; gap: 4px; 
+        }
+
+        .news-header { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
+        .news-tag { 
+            background: var(--accent); color: #fff; font-size: 8px; font-weight: 900; 
+            padding: 1px 6px; border-radius: 5px; 
+        }
+        .news-label { font-size: 10px; font-weight: 800; color: var(--text-sub); }
+
+        .news-item { display: flex; flex-direction: column; gap: 0px; position: relative; padding-left: 10px; }
+        .news-item::before {
+            content: ''; position: absolute; left: 0; top: 4px; bottom: 4px; width: 2px; 
+            border-radius: 10px; background: var(--input-border);
+        }
+
+        .news-badge { font-size: 8px; font-weight: 900; width: fit-content; padding: 1px 4px; border-radius: 3px; }
+        .news-badge.hot { background: #fee2e2; color: #ef4444; }
+        .news-badge.issue { background: #fef9c3; color: #a16207; }
+        .news-badge.top { background: #dbeafe; color: #1d4ed8; }
+
+        .news-headline { font-size: 11px; font-weight: 700; color: var(--text-main); line-height: 1.4; word-break: keep-all; }
+
+        .financial-quote { text-align: center; padding: 4px 10px; border-top: 1px dashed var(--input-border); margin-top: 2px; }
+        .financial-quote p { font-size: 13px; font-weight: 700; font-style: italic; color: var(--text-sub); line-height: 1.3; }
+
+        #summaryBox { 
+            background: var(--text-main); color: var(--container-bg); padding: 10px 16px; 
+            border-radius: 14px; font-size: 14px; font-weight: 800; line-height: 1.4; 
+            text-align: center; margin-top: 8px; flex-shrink: 0;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.2);
+        }
+        #summaryBox span.highlight { color: #facc15; }
+
+        #chartArea { width: 100%; height: 110px; margin-top: 2px; }
+        .hidden { display: none !important; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div class="header-title">
+            <p id="brandName">Hyundai Home Shopping</p>
+            <h2> Insurance Calculator <span style="font-size: 10px; opacity: 0.9; font-weight: 400;">by 1988</span></h2>
+        </div>
+        <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">🌙</button>
+    </div>
+
+    <div class="tabs">
+        <div id="tab1" class="tab active" onclick="setMode('normal')">보험/적금</div>
+        <div id="tab2" class="tab" onclick="setMode('rolling')">보험/예금</div>
+        <div id="tab5" class="tab" onclick="setMode('parking')">파킹통장</div> 
+        <div id="tab4" class="tab" onclick="setMode('history')">자산가치</div>
+        <div id="tab3" class="tab" onclick="setMode('usd_acc')">달러투자</div>
+        <div id="tab6" class="tab" onclick="setMode('silbi')">실손보상</div>
+    </div>
+
+    <div class="scroll-area">
+        <div id="inputArea" class="input-section fade-in"></div>
+
+        <div class="result-cards fade-in">
+            <div class="card" id="resCardA">
+                <h3 id="cardTitleA">결과 요약</h3>
+                <div class="row">
+                    <span class="label-text" id="lblA1">-</span>
+                    <span class="value-text" id="resA1">-</span>
+                </div>
+                <div class="row">
+                    <span class="label-text" id="lblA2">-</span>
+                    <span class="highlight-text" id="resA2">-</span>
+                </div>
+            </div>
+
+            <div class="card accent" id="resCardB">
+                <h3 id="cardTitleB">세부 분석</h3>
+                <div id="cardBContents">
+                    <div class="row">
+                        <span class="label-text" id="lblB1">-</span>
+                        <span class="value-text" id="resB1">-</span>
+                    </div>
+                    <div class="row">
+                        <span class="label-text" id="lblB2">-</span>
+                        <span class="highlight-text" id="resB2">-</span>
+                    </div>
+                </div>
+                <!-- 파킹통장 전용 리스트 영역 추가 (구조 보존을 위해) -->
+                <div id="parkingListArea" class="hidden"></div>
+                <div id="chartContainer" class="hidden">
+                    <div id="chartArea"><canvas id="myChart"></canvas></div>
+                </div>
+            </div>
+
+            <div id="extraSection" class="input-section">
+                <div id="newsCard" class="news-section">
+                    <div class="news-header">
+                        <span class="news-tag">LIVE</span>
+                        <span class="news-label">오늘의 주요 뉴스</span>
+                    </div>
+                    <div class="news-item" id="newsItem1">
+                        <span id="badge1" class="news-badge hot">HOT</span>
+                        <span id="newsHeadline1" class="news-headline">-</span>
+                    </div>
+                    <div class="news-item" id="newsItem2">
+                        <span id="badge2" class="news-badge issue">ISSUE</span>
+                        <span id="newsHeadline2" class="news-headline">-</span>
+                    </div>
+                    <div class="news-item" id="newsItem3">
+                        <span id="badge3" class="news-badge top">TOP</span>
+                        <span id="newsHeadline3" class="news-headline">-</span>
+                    </div>
+                    <div class="news-item" id="newsItem4">
+                        <span id="badge4" class="news-badge hot">HOT</span>
+                        <span id="newsHeadline4" class="news-headline">-</span>
+                    </div>
+                </div>
+                <div class="financial-quote">
+                    <p id="quoteText">"가장 큰 위험은 아무것도 하지 않는 것이다."</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="summaryBox">데이터를 입력하면 분석이 시작됩니다.</div>
+</div>
+
+<script>
+    let currentMode = 'normal';
+    let chartInstance = null;
+
+    function toggleTheme() {
+        const h = document.documentElement;
+        const btn = document.getElementById('themeBtn');
+        if (h.getAttribute('data-theme') === 'dark') {
+            h.removeAttribute('data-theme');
+            btn.innerText = '🌙';
+        } else {
+            h.setAttribute('data-theme', 'dark');
+            btn.innerText = '☀️';
+        }
+        calc();
+    }
+
+    function setMode(m) {
+        currentMode = m;
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        const tMap = {normal:'tab1', rolling:'tab2', usd_acc:'tab3', history:'tab4', parking:'tab5', silbi:'tab6'};
+        if(tMap[m]) document.getElementById(tMap[m]).classList.add('active');
+        
+        const extra = document.getElementById('extraSection');
+        const ni1 = document.getElementById('newsItem1');
+        const ni2 = document.getElementById('newsItem2');
+        const ni3 = document.getElementById('newsItem3');
+        const ni4 = document.getElementById('newsItem4');
+        const chartArea = document.getElementById('chartArea');
+        const newsCard = document.getElementById('newsCard');
+
+        extra.classList.remove('hidden');
+        newsCard.style.display = 'flex';
+        
+        if(m === 'silbi') {
+            newsCard.style.display = 'none';
+        } else if(m === 'history') {
+            ni1.style.display = 'flex'; ni2.style.display = 'flex';
+            ni3.style.display = 'none'; ni4.style.display = 'none';
+            newsCard.style.gap = '8px';
+            chartArea.style.height = '115px';
+        } else if(m === 'usd_acc' || m === 'parking') {
+            ni1.style.display = 'flex'; ni2.style.display = 'flex';
+            ni3.style.display = 'flex'; ni4.style.display = 'flex';
+            newsCard.style.gap = '4px';
+        } else {
+            ni1.style.display = 'flex'; ni2.style.display = 'flex';
+            ni3.style.display = 'flex'; ni4.style.display = 'none';
+            newsCard.style.gap = '8px';
+        }
+
+        updateContent(m);
+        renderInputs();
+    }
+
+    function updateContent(m) {
+        const content = {
+            normal: {
+                quote: '"저축은 현재의 나를 미래의 나에게 보내는 선물이다."',
+                news1: '기준금리 인하 기조 속 "비과세·확정금리형" 상품으로의 자금 유입 가속화',
+                news2: '장기 저축 시 15.4% 이자소득세 절감의 실질 수익률 분석 화제',
+                news3: '전문가 "종잣돈 마련의 핵심은 비과세 복리 상품 선점" 강조', news4: ''
+            },
+            rolling: {
+                quote: '"복리는 세계 8대 불가사의 중 하나다."',
+                news1: '전문가들 "장기 복리 효과 극대화를 위한 안정적 자산 운용이 승패 가를 것"',
+                news2: '이자에도 이자가 붙는 "재투자 시스템", 10년 뒤 자산 격차 2배 벌어져',
+                news3: '저성장 시대, 원금 보장하며 복리 효과 누리는 "확정형 자산" 인기', news4: ''
+            },
+            usd_acc: {
+                quote: '"자산의 일부를 달러로 보유하는 것은 가장 스마트한 보험이다."',
+                news1: '글로벌 경기 변동성 증대에 따른 "달러 자산" 안전판 확보 전략 관심 급증',
+                news2: '환율 1,400원 시대, 환차익 비과세 혜택 누리는 통화 분산 투자법 인기',
+                news3: '미국 대선 이후 달러 가치 전망... "포트폴리오 내 달러 비중 20% 필수"',
+                news4: '연준 금리 향방 주목... "안전자산 달러"의 포트폴리오 방어력 재확인'
+            },
+            history: {
+                quote: '"시간은 돈의 가치를 앗아가지만, 투자는 가치를 보존한다."',
+                news1: '물가상승률 3% 시대, 통장 잔고의 실질 가치를 지키는 투자법 화제',
+                news2: '10년 전 1억원의 현재 가치는? 화폐 가치 하락 방어할 자산 주목',
+                news3: '', news4: ''
+            },
+            parking: {
+                quote: '"가장 안전한 투자는 현금 흐름을 확보하는 것이다."',
+                news1: '파킹통장 금리 경쟁 재점화... 하루만 맡겨도 연 3%대 고금리 상품 속출',
+                news2: '목돈 굴리기의 정석 "파킹통장+채권" 분산 투자로 안정성 확보 인기',
+                news3: '금리 하락기 진입 전 고금리 파킹통장 선점 전략 유효', news4: ''
+            },
+            silbi: {
+                quote: '"병원은 가볍게, 보장은 든든하게. 실손은 보험의 기본입니다."',
+                news1: '', news2: '', news3: '', news4: ''
+            }
+        };
+        if(content[m]) {
+            document.getElementById('quoteText').innerText = content[m].quote;
+            document.getElementById('newsHeadline1').innerText = content[m].news1;
+            document.getElementById('newsHeadline2').innerText = content[m].news2;
+            document.getElementById('newsHeadline3').innerText = content[m].news3;
+            document.getElementById('newsHeadline4').innerText = content[m].news4;
+        }
+    }
+
+    function renderInputs() {
+        const area = document.getElementById('inputArea');
+        let html = '';
+        const focusBlur = `onfocus="if(this.value=='0')this.value=''" onblur="if(this.value=='')this.value='0'"`;
+
+        switch(currentMode) {
+            case 'normal':
+            case 'rolling':
+                html = `
+                    <div class="input-group"><label>월 납입액 (만원)</label><input type="number" inputmode="decimal" id="val1" value="0" ${focusBlur} oninput="calc()"></div>
+                    <div class="input-grid">
+                        <div class="input-group"><label>납입기간</label>
+                            <select id="val2" onchange="calc()">
+                                <option value="5">5년납</option><option value="7">7년납</option><option value="10">10년납</option>
+                            </select>
+                        </div>
+                        <div class="input-group"><label>환급률 (%)</label><input type="number" inputmode="decimal" id="val3" value="124.8" step="0.1" oninput="calc()"></div>
+                    </div>
+                    <div class="input-group"><label>은행 금리 (연%, 세전)</label><input type="number" inputmode="decimal" id="val4" value="3.5" step="0.1" oninput="calc()"></div>
+                `;
+                break;
+            case 'usd_acc':
+                html = `
+                    <div class="input-group"><label>투자 원금 (만원)</label><input type="number" inputmode="decimal" id="val1" value="10000" ${focusBlur} oninput="calc()"></div>
+                    <div class="input-grid">
+                        <div class="input-group"><label>당시 환율 (원/$)</label><input type="number" inputmode="decimal" id="val2" value="1100" oninput="calc()"></div>
+                        <div class="input-group"><label>현재 환율 (원/$)</label><input type="number" inputmode="decimal" id="val3" value="1450" oninput="calc()"></div>
+                    </div>
+                `;
+                break;
+            case 'history':
+                html = `
+                    <div class="input-group"><label>과거 기준 금액 (만원)</label><input type="number" inputmode="decimal" id="val1" value="10000" oninput="calc()"></div>
+                    <div class="input-grid">
+                        <div class="input-group"><label>예상 물가상승률 (%)</label><input type="number" inputmode="decimal" id="val2" value="3.0" step="0.1" oninput="calc()"></div>
+                        <div class="input-group"><label>경과 기간 (년)</label><input type="number" inputmode="decimal" id="val3" value="10" oninput="calc()"></div>
+                    </div>
+                `;
+                break;
+            case 'parking':
+                html = `
+                    <div class="input-group"><label>예치 원금 (만원)</label><input type="number" inputmode="decimal" id="val1" value="3000" ${focusBlur} oninput="calc()"></div>
+                    <div class="input-grid">
+                        <div class="input-group"><label>금리 (연%, 세전)</label><input type="number" inputmode="decimal" id="val2" value="3.5" step="0.1" oninput="calc()"></div>
+                        <div class="input-group"><label>연간 출금액 (만원)</label><input type="number" inputmode="decimal" id="val3" value="0" ${focusBlur} oninput="calc()"></div>
+                    </div>
+                `;
+                break;
+            case 'silbi':
+                html = `
+                    <div class="input-group"><label>실손 가입 시기</label>
+                        <select id="p" onchange="updateSilbiUI(); calc();">
+                            <option value="p1">1세대 (~ 2009.07)</option>
+                            <option value="p2">2세대 표준화 (2009.08 ~ 2015.08)</option>
+                            <option value="p3">2세대 선택II (2015.09 ~ 2017.03)</option>
+                            <option value="p4">3세대 착한실손 (2017.04 ~ 2021.06)</option>
+                            <option value="p5" selected>4세대 (2021.07 ~ 현재)</option>
+                            <option value="p6">유병력자 실손</option>
+                            <option value="p7">노후 실손</option>
+                        </select>
+                    </div>
+                    <div id="gen1Options" class="input-grid hidden">
+                        <div id="hLimitGroup" class="input-group"><label>입원 한도</label>
+                            <select id="hospLimit" onchange="calc()">
+                                <option value="50000000" selected>5천만원</option>
+                                <option value="100000000">1억원</option>
+                                <option value="30000000">3천만원</option>
+                            </select>
+                        </div>
+                        <div id="oLimitGroup" class="input-group"><label>통원 한도</label>
+                            <select id="outLimit" onchange="calc()">
+                                <option value="100000" selected>10만원</option>
+                                <option value="300000">30만원</option>
+                                <option value="500000">50만원</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="input-grid">
+                        <div class="input-group"><label>진료 구분</label>
+                            <select id="t" onchange="updateSilbiUI(); calc();">
+                                <option value="out" selected>통원</option><option value="hosp">입원</option>
+                            </select>
+                        </div>
+                        <div id="hGroup" class="input-group"><label>병원 급수</label><select id="h" onchange="calc()"></select></div>
+                    </div>
+                    <div class="input-grid" style="gap: 6px;">
+                        <div class="input-group"><label>급여 의료비 (원)</label><input type="number" inputmode="decimal" id="valMedG" value="0" ${focusBlur} oninput="calc()"></div>
+                        <div class="input-group"><label>비급여 의료비 (원)</label><input type="number" inputmode="decimal" id="valMedB" value="0" ${focusBlur} oninput="calc()"></div>
+                    </div>
+                    <div class="input-grid" id="pharArea" style="gap: 6px;">
+                        <div class="input-group"><label>약제 급여 (원)</label><input type="number" inputmode="decimal" id="valPharG" value="0" ${focusBlur} oninput="calc()"></div>
+                        <div class="input-group"><label>약제 비급여 (원)</label><input type="number" inputmode="decimal" id="valPharB" value="0" ${focusBlur} oninput="calc()"></div>
+                    </div>
+                    <div id="riderArea" class="input-group"><label>3대 비급여 특약 (원)</label><input type="number" inputmode="decimal" id="valRider" value="0" ${focusBlur} oninput="calc()"></div>
+                `;
+                break;
+        }
+        area.innerHTML = html;
+        if(currentMode === 'silbi') updateSilbiUI();
+        calc();
+    }
+
+    function updateSilbiUI() {
+        const p = document.getElementById('p')?.value;
+        const t = document.getElementById('t')?.value;
+        const h = document.getElementById('h');
+        const rider = document.getElementById('riderArea');
+        const phar = document.getElementById('pharArea');
+        const gen1 = document.getElementById('gen1Options');
+        if(!h) return;
+        if(p === 'p1') {
+            h.innerHTML = '<option value="5000">일괄 5천원 공제</option>';
+            if(gen1) {
+                gen1.classList.remove('hidden');
+                document.getElementById('hLimitGroup').style.display = t === 'hosp' ? 'flex' : 'none';
+                document.getElementById('oLimitGroup').style.display = t === 'out' ? 'flex' : 'none';
+            }
+        } else {
+            if(gen1) gen1.classList.add('hidden');
+            if(p === 'p5') h.innerHTML = '<option value="10000">의원·병원 (1만)</option><option value="20000" selected>상급·종합 (2만)</option>';
+            else if(p === 'p6' || p === 'p7') h.innerHTML = '<option value="20000">병원급 이상 (2만)</option><option value="10000">의원 (1만)</option>';
+            else h.innerHTML = '<option value="10000">의원 (1만)</option><option value="15000">병원 (1.5만)</option><option value="20000" selected>상급·종합 (2만)</option>';
+        }
+        if(rider) rider.style.display = (p !== 'p1' && p !== 'p6' && p !== 'p7') ? 'flex' : 'none';
+        if(phar) phar.style.display = (t === 'out' && p !== 'p6') ? 'grid' : 'none';
+    }
+
+    function calc() {
+        const sumBox = document.getElementById('summaryBox');
+        const resA1 = document.getElementById('resA1'); const resA2 = document.getElementById('resA2');
+        const resB1 = document.getElementById('resB1'); const resB2 = document.getElementById('resB2');
+        const lblA1 = document.getElementById('lblA1'); const lblA2 = document.getElementById('lblA2');
+        const lblB1 = document.getElementById('lblB1'); const lblB2 = document.getElementById('lblB2');
+        const chartCont = document.getElementById('chartContainer');
+        const cardBCont = document.getElementById('cardBContents');
+        const parkingList = document.getElementById('parkingListArea');
+        const v1 = parseFloat(document.getElementById('val1')?.value) || 0;
+        const v2 = parseFloat(document.getElementById('val2')?.value) || 0;
+        const v3 = parseFloat(document.getElementById('val3')?.value) || 0;
+        const v4 = parseFloat(document.getElementById('val4')?.value) || 0;
+
+        chartCont.classList.add('hidden');
+        cardBCont.classList.remove('hidden');
+        parkingList.classList.add('hidden');
+        sumBox.classList.remove('hidden'); 
+
+        switch(currentMode) {
+            case 'normal':
+            case 'rolling':
+                document.getElementById('cardTitleA').innerText = currentMode === 'normal' ? "🏦 은행 10년 (단리적립)" : "🔄 은행 10년 (복리재투자)";
+                document.getElementById('cardTitleB').innerText = "🛡️ 비과세 종신보험 (10년 시점)";
+                lblA1.innerText = "10년 총 원금"; lblA2.innerText = "세후 이자수익";
+                lblB1.innerText = "총 납입 원금"; lblB2.innerText = "비과세 이자수익";
+                const bankPri = v1 * 120;
+                let bankInt = 0;
+                if(currentMode === 'normal') {
+                    bankInt = Math.floor((v1 * (v4/100/12) * (120 * 121 / 2)) * 0.846);
+                } else {
+                    let total = 0;
+                    for(let i=0; i<120; i++) { total = (total + v1) * (1 + v4/100/12); }
+                    bankInt = Math.floor((total - bankPri) * 0.846);
+                }
+                resA1.innerText = bankPri.toLocaleString() + "만원";
+                resA2.innerText = bankInt.toLocaleString() + "만원";
+                const insPri = v1 * (parseFloat(document.getElementById('val2')?.value || 5) * 12);
+                const insTotal = Math.floor(insPri * (parseFloat(document.getElementById('val3')?.value || 124.8)/100));
+                const insProfit = insTotal - insPri;
+                resB1.innerText = insPri.toLocaleString() + "만원";
+                resB2.innerText = insProfit.toLocaleString() + "만원";
+                sumBox.classList.add('hidden'); 
+                break;
+
+            case 'usd_acc':
+                document.getElementById('cardTitleA').innerText = "🇺🇸 달러 자산 현황";
+                document.getElementById('cardTitleB').innerText = "🇰🇷 원화 평가 가치";
+                lblA1.innerText = "투자 원금"; lblA2.innerText = "보유 수량";
+                lblB1.innerText = "환차익(비과세)"; lblB2.innerText = "현재 평가액";
+                const usdQty = v2 > 0 ? Math.floor((v1 * 10000) / v2) : 0;
+                const currentVal = Math.floor((usdQty * v3) / 10000);
+                const profit = currentVal - v1;
+                resA1.innerText = v1.toLocaleString() + "만원";
+                resA2.innerText = "$" + usdQty.toLocaleString();
+                resB1.innerText = profit.toLocaleString() + "만원";
+                resB2.innerText = currentVal.toLocaleString() + "만원";
+                sumBox.innerHTML = `원화 평가액은 <span class="highlight">${currentVal.toLocaleString()}만원</span>이며, 발생 환차익은 <span class="highlight">${profit.toLocaleString()}만원</span>입니다.`;
+                break;
+
+            case 'history':
+                document.getElementById('cardTitleA').innerText = "📉 구매력 변동 분석";
+                document.getElementById('cardTitleB').innerText = "📊 자산가치 추이";
+                lblA1.innerText = "과거 원금"; lblA2.innerText = "실질 구매력 가치";
+                const realVal = Math.floor(v1 / Math.pow((1 + v2/100), v3));
+                resA1.innerText = v1.toLocaleString() + "만원";
+                resA2.innerText = realVal.toLocaleString() + "만원";
+                cardBCont.classList.add('hidden');
+                chartCont.classList.remove('hidden');
+                drawChart(v1, v2, v3);
+                sumBox.innerHTML = `${v3}년 후 동일 가치 유지는 <span class="highlight">${Math.floor(v1 * Math.pow(1+v2/100, v3)).toLocaleString()}만원</span>이 필요합니다.`;
+                break;
+
+            case 'parking': 
+                document.getElementById('cardTitleA').innerText = "💰 10년 파킹통장 요약";
+                document.getElementById('cardTitleB').innerText = "🗓️ 연도별 이자 발생 현황";
+                lblA1.innerText = "10년 총 누적이자"; lblA2.innerText = "최종 잔액";
+                
+                const pRate = v2 / 100;
+                const pWithdraw = v3;
+                let pBalance = v1;
+                let pTotalInterest = 0;
+                let pListHtml = '<div class="parking-list">';
+                
+                for(let i=1; i<=10; i++) {
+                    const yearlyInt = Math.floor(pBalance * pRate);
+                    pTotalInterest += yearlyInt;
+                    pBalance = Math.max(0, pBalance - pWithdraw);
+                    pListHtml += `<div class="parking-item"><span>${i}년차 이자</span><span>${yearlyInt.toLocaleString()}만</span></div>`;
+                }
+                pListHtml += '</div>';
+
+                resA1.innerText = pTotalInterest.toLocaleString() + "만원";
+                resA2.innerText = pBalance.toLocaleString() + "만원";
+                
+                // 카드 B 구조 보존을 위해 별도 리스트 영역 사용
+                cardBCont.classList.add('hidden');
+                parkingList.classList.remove('hidden');
+                parkingList.innerHTML = pListHtml;
+                
+                sumBox.innerHTML = `${v1.toLocaleString()}만원 예치 및 연 ${v3}만 출금 시, 10년 총 이자는 <span class="highlight">${pTotalInterest.toLocaleString()}만원</span>입니다.`;
+                break;
+
+            case 'silbi':
+                const mg = parseFloat(document.getElementById('valMedG').value)||0, mb = parseFloat(document.getElementById('valMedB').value)||0;
+                const pg = parseFloat(document.getElementById('valPharG')?.value)||0, pb = parseFloat(document.getElementById('valPharB')?.value)||0;
+                const r = parseFloat(document.getElementById('valRider')?.value)||0;
+                const total_val = mg + mb + pg + pb + r;
+                const p = document.getElementById('p').value, t = document.getElementById('t').value, h = parseFloat(document.getElementById('h').value) || 0;
+                let pay = 0, detail = "";
+                document.getElementById('cardTitleA').innerText = "🏥 실손 의료비 보상";
+                document.getElementById('cardTitleB').innerText = "📋 보상 산출 내역";
+                lblA1.innerText = "본인 부담금"; lblA2.innerText = "예상 보험금";
+                lblB1.innerText = "보상 상세"; lblB2.innerText = "총 의료비";
+                if(t === 'out') {
+                    if(p === 'p1') { 
+                        const limit_gen1 = parseFloat(document.getElementById('outLimit').value);
+                        pay = Math.min(limit_gen1, Math.max(0, total_val - 5000)); 
+                        detail = `1세대: 통원 ${limit_gen1/10000}만 한도 (5천원 공제)`; 
+                    } else if(p === 'p2') { 
+                        const m_ded = Math.max(h, (mg+mb)*0.1); 
+                        pay = Math.min(250000, Math.max(0, mg+mb-m_ded)) + Math.min(50000, Math.max(0, pg+pb-8000));
+                        detail = "2세대 표준: 외래 25만 / 처방 5만";
+                    } else if(p === 'p3') {
+                        const m_ded = Math.max(h, (mg*0.1 + mb*0.2)); 
+                        pay = Math.min(250000, Math.max(0, mg+mb-m_ded)) + Math.min(50000, Math.max(0, pg+pb-8000));
+                        detail = "2세대 선택II: 외래 25만 / 처방 5만";
+                    } else if(p === 'p4') {
+                        const m_ded = Math.max(h, (mg*0.1 + mb*0.2)); 
+                        const r_ded = Math.max(20000, r*0.3);
+                        pay = Math.min(250000, Math.max(0, mg+mb-m_ded)) + Math.min(50000, Math.max(0, pg+pb-8000)) + Math.max(0, r-r_ded);
+                        detail = "3세대: 외래 25만 / 처방 5만 한도";
+                    } else if(p === 'p5') {
+                        const limit_4gen = 200000; 
+                        const m_pay = Math.max(0, mg-Math.max(h,mg*0.2)) + Math.max(0, mb-Math.max(30000,mb*0.3));
+                        const p_pay = Math.max(0, pg-Math.max(h,pg*0.2)) + Math.max(0, pb-Math.max(30000,pb*0.3));
+                        const r_pay = Math.max(0, r-Math.max(30000, r*0.3));
+                        pay = Math.min(limit_4gen, m_pay + p_pay) + r_pay; 
+                        detail = "4세대: 외래+처방 20만 한도 / 특약 별도";
+                    } else if(p === 'p6') {
+                        pay = Math.min(200000, Math.max(0, mg*0.7 - 20000)); 
+                        detail = "유병력자: 외래 20만 (처방 제외)";
+                    } else if(p === 'p7') {
+                        pay = Math.min(200000, Math.max(0, mg*0.8 - 30000) + Math.max(0, mb*0.7 - 30000));
+                        detail = "노후실손: 통원 20만 한도 적용";
+                    }
+                } else { 
+                    if(p === 'p1') { 
+                        const limit_hosp_gen1 = parseFloat(document.getElementById('hospLimit').value);
+                        pay = Math.min(limit_hosp_gen1, total_val); 
+                        detail = `1세대: 입원 ${limit_hosp_gen1/100000000}억 (100% 보상)`; 
+                    }
+                    else if(p === 'p2' || p === 'p3') { pay = total_val * 0.9; detail = "2세대: 입원 90% 보상"; }
+                    else if(p === 'p4') { pay = mg*0.9 + mb*0.8 + Math.max(0, r - Math.max(20000, r*0.3)); detail = "3세대: 급여90, 비급여80 보상"; }
+                    else if(p === 'p5') { pay = mg*0.8 + mb*0.7 + Math.max(0, r - Math.max(30000, r*0.3)); detail = "4세대: 급여80, 비급여70 보상"; }
+                    else if(p === 'p6') { pay = Math.max(0, total_val * 0.7 - 100000); detail = "유병력자: 70% 보상"; }
+                    else if(p === 'p7') { pay = mg*0.8 + mb*0.7; detail = "노후실손: 급여80, 비급여70 보상"; }
+                }
+                pay = Math.floor(pay);
+                resA1.innerText = (total_val - pay).toLocaleString() + "원";
+                resA2.innerText = pay.toLocaleString() + "원";
+                resB1.innerText = detail; resB2.innerText = total_val.toLocaleString() + "원";
+                sumBox.innerHTML = `예상 보험금은 <span class="highlight">${pay.toLocaleString()}원</span> 입니다.`;
+                break;
+        }
+    }
+
+    function drawChart(v1, v2, v3) {
+        const ctx = document.getElementById('myChart').getContext('2d');
+        if(chartInstance) chartInstance.destroy();
+        let labels = [], dataValue = [], dataTarget = [];
+        for(let i=0; i<=v3; i++) {
+            labels.push(i + '년');
+            dataValue.push(Math.floor(v1 / Math.pow(1 + v2/100, i))); 
+            dataTarget.push(Math.floor(v1 * Math.pow(1 + v2/100, i))); 
+        }
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const colorMain = '#2563eb'; const colorSub = '#ef4444';
+        chartInstance = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: '구매력 가치', data: dataValue, borderColor: colorMain, backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                    borderWidth: 3, pointRadius: 2, fill: true, tension: 0.4
+                }, {
+                    label: '필요 금액', data: dataTarget, borderColor: colorSub, borderDash: [6, 4],
+                    borderWidth: 2, pointRadius: 0, fill: false, tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                interaction: { intersect: false, mode: 'index' },
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { 
+                        display: true, position: 'right',
+                        grid: { color: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.03)' },
+                        ticks: { color: isDark ? '#94a3b8' : '#64748b', font: { size: 9 }, callback: function(value) { return (value/10000).toFixed(0) + '억'; } }
+                    },
+                    x: { grid: { display: false }, ticks: { color: isDark ? '#94a3b8' : '#64748b', font: { size: 10, weight: 'bold' } } }
+                }
+            }
+        });
+    }
+    window.onload = () => { setMode('normal'); };
+</script>
+</body>
+</html>
